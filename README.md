@@ -1,24 +1,49 @@
 # Government_School_LMS
 
-Starter Maven scaffold for a school LMS.
+Plain Java school LMS scaffold with:
 
-## Layout
+- a JDK `HttpServer` backend
+- MongoDB persistence through the MongoDB Java driver
+- a React frontend in `frontend/`
 
-- `pom.xml` - Maven build file
-- `src/main/java/com/governmentschool/lms` - application code
-- `src/main/java/com/governmentschool/lms/student` - student domain
-- `src/main/java/com/governmentschool/lms/teacher` - teacher domain
-- `src/main/java/com/governmentschool/lms/academic` - classroom, course, and section packages
-- `src/main/java/com/governmentschool/lms/attendance` - attendance records
-- `src/main/java/com/governmentschool/lms/exam` - exam results
-- `src/main/java/com/governmentschool/lms/fee` - fee invoices
-- `src/main/java/com/governmentschool/lms/notification` - notification contract
-- `src/main/java/com/governmentschool/lms/report` - report contract
+## Structure
 
-## Build
+- `src/main/java/com/governmentschool/lms` - backend entrypoint and packages
+- `src/main/java/com/governmentschool/lms/infra` - HTTP server and MongoDB wiring
+- `src/main/java/com/governmentschool/lms/service` - application services
+- `src/main/java/com/governmentschool/lms/repository` - MongoDB access helpers
+- `src/main/java/com/governmentschool/lms/portal` - dashboard view models
+- `frontend/` - React UI
 
-Run:
+## Run backend
+
+Set:
+
+- `MONGODB_URI` default `mongodb://localhost:27017`
+- `MONGODB_DB` default `schools_lms`
+- `HTTP_PORT` default `8080`
+
+Then run:
 
 ```bash
 mvn test
 ```
+
+To start the backend after building:
+
+```bash
+mvn -q -DskipTests exec:java
+```
+
+## Run frontend
+
+From `frontend/`:
+
+```bash
+npm install
+npm run dev
+```
+
+## Notes
+
+The current codebase is organized so the student dashboard, curriculum browser, assessments, analytics, support, and admin views can evolve without introducing a framework dependency like Spring Boot.
