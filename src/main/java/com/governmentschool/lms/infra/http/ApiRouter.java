@@ -64,19 +64,23 @@ public final class ApiRouter {
         }
 
         if (path.equals("/api/curriculum/subjects")) {
-            Json.write(exchange, 200, wrap("items", curriculumService.subjects()));
+            String grade = queryParam(exchange, "grade", null);
+            Json.write(exchange, 200, wrap("items", curriculumService.subjects(grade)));
             return;
         }
         if (path.equals("/api/curriculum/resources")) {
-            Json.write(exchange, 200, wrap("items", curriculumService.resources()));
+            String subjectCode = queryParam(exchange, "subjectCode", null);
+            Json.write(exchange, 200, wrap("items", curriculumService.resources(subjectCode)));
             return;
         }
         if (path.equals("/api/curriculum/atps")) {
-            Json.write(exchange, 200, wrap("items", curriculumService.annualTeachingPlans()));
+            String grade = queryParam(exchange, "grade", null);
+            Json.write(exchange, 200, wrap("items", curriculumService.annualTeachingPlans(grade)));
             return;
         }
         if (path.equals("/api/curriculum/units")) {
-            Json.write(exchange, 200, wrap("items", curriculumService.learningUnits()));
+            String subjectCode = queryParam(exchange, "subjectCode", null);
+            Json.write(exchange, 200, wrap("items", curriculumService.learningUnits(subjectCode)));
             return;
         }
         if (path.equals("/api/curriculum/offline-packages")) {
@@ -86,6 +90,18 @@ public final class ApiRouter {
 
         if (path.equals("/api/learning/paths")) {
             Json.write(exchange, 200, wrap("items", learningService.learningPaths()));
+            return;
+        }
+        if (path.startsWith("/api/students/") && path.endsWith("/learning-paths")) {
+            Json.write(exchange, 200, wrap("items", learningService.pathsForLearner(segment(path, 2))));
+            return;
+        }
+        if (path.startsWith("/api/students/") && path.endsWith("/assessments")) {
+            Json.write(exchange, 200, wrap("items", assessmentService.assessmentsForLearner(segment(path, 2))));
+            return;
+        }
+        if (path.startsWith("/api/students/") && path.endsWith("/submissions")) {
+            Json.write(exchange, 200, wrap("items", assessmentService.submissionsForLearner(segment(path, 2))));
             return;
         }
 

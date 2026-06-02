@@ -26,7 +26,7 @@ public final class SeedService {
             return;
         }
         List<Document> users = List.of(
-                Docs.doc("id", "stu-1001", "displayName", "Amina Mthembu", "role", "STUDENT", "schoolId", "sch-01", "language", "isiZulu", "active", true),
+                Docs.doc("id", "stu-1001", "displayName", "Amina Mthembu", "role", "STUDENT", "schoolId", "sch-01", "grade", "10", "language", "isiZulu", "preferredSubject", "MATHS", "active", true),
                 Docs.doc("id", "teach-2001", "displayName", "Mr Dlamini", "role", "TEACHER", "schoolId", "sch-01", "language", "English", "active", true),
                 Docs.doc("id", "parent-3001", "displayName", "Nomusa Mthembu", "role", "PARENT", "schoolId", "sch-01", "language", "isiZulu", "active", true),
                 Docs.doc("id", "admin-4001", "displayName", "School Admin", "role", "ADMIN", "schoolId", "sch-01", "language", "English", "active", true)
@@ -57,10 +57,10 @@ public final class SeedService {
 
         if (store.count("annual_plans") == 0) {
             List<Document> plans = List.of(
-                    Docs.doc("id", "atp-maths", "subjectCode", "MATHS", "academicYear", "2026", "term", "1", "summary", "Fractions, algebra, and problem solving."),
-                    Docs.doc("id", "atp-english", "subjectCode", "ENGHL", "academicYear", "2026", "term", "1", "summary", "Comprehension, grammar, and writing."),
-                    Docs.doc("id", "atp-science", "subjectCode", "SCI", "academicYear", "2026", "term", "1", "summary", "Matter, energy, and practical investigations."),
-                    Docs.doc("id", "atp-accounting", "subjectCode", "ACC", "academicYear", "2026", "term", "1", "summary", "Basic bookkeeping and source documents.")
+                    Docs.doc("id", "atp-maths", "subjectCode", "MATHS", "grade", "10", "academicYear", "2026", "term", "1", "summary", "Fractions, algebra, and problem solving."),
+                    Docs.doc("id", "atp-english", "subjectCode", "ENGHL", "grade", "10", "academicYear", "2026", "term", "1", "summary", "Comprehension, grammar, and writing."),
+                    Docs.doc("id", "atp-science", "subjectCode", "SCI", "grade", "10", "academicYear", "2026", "term", "1", "summary", "Matter, energy, and practical investigations."),
+                    Docs.doc("id", "atp-accounting", "subjectCode", "ACC", "grade", "10", "academicYear", "2026", "term", "1", "summary", "Basic bookkeeping and source documents.")
             );
             plans.forEach(plan -> store.insert("annual_plans", plan));
         }
@@ -79,14 +79,32 @@ public final class SeedService {
         }
 
         if (store.count("learning_paths") == 0) {
-            store.insert("learning_paths", Docs.doc("id", "lp-stu-1001-maths", "learnerId", "stu-1001", "subjectCode", "MATHS", "unitIds", List.of("lu-1", "lu-2"), "masteryBased", true));
-            store.insert("learning_paths", Docs.doc("id", "lp-stu-1001-english", "learnerId", "stu-1001", "subjectCode", "ENGHL", "unitIds", List.of("lu-3"), "masteryBased", true));
-            store.insert("learning_paths", Docs.doc("id", "lp-stu-1001-science", "learnerId", "stu-1001", "subjectCode", "SCI", "unitIds", List.of("lu-4"), "masteryBased", true));
+            store.insert("learning_paths", Docs.doc(
+                    "id", "lp-stu-1001-maths",
+                    "learnerId", "stu-1001",
+                    "subjectCode", "MATHS",
+                    "unitIds", List.of("lu-1", "lu-2"),
+                    "completedUnitIds", List.of("lu-1"),
+                    "masteryBased", true));
+            store.insert("learning_paths", Docs.doc(
+                    "id", "lp-stu-1001-english",
+                    "learnerId", "stu-1001",
+                    "subjectCode", "ENGHL",
+                    "unitIds", List.of("lu-3"),
+                    "completedUnitIds", List.of(),
+                    "masteryBased", true));
+            store.insert("learning_paths", Docs.doc(
+                    "id", "lp-stu-1001-science",
+                    "learnerId", "stu-1001",
+                    "subjectCode", "SCI",
+                    "unitIds", List.of("lu-4"),
+                    "completedUnitIds", List.of(),
+                    "masteryBased", true));
         }
 
         if (store.count("offline_packages") == 0) {
-            store.insert("offline_packages", Docs.doc("id", "pkg-1", "subjectCode", "MATHS", "title", "Maths offline pack", "url", "/offline/maths.zip", "sizeBytes", 1250000L));
-            store.insert("offline_packages", Docs.doc("id", "pkg-2", "subjectCode", "ENGHL", "title", "English offline pack", "url", "/offline/english.zip", "sizeBytes", 960000L));
+            store.insert("offline_packages", Docs.doc("id", "pkg-1", "subjectCode", "MATHS", "grade", "10", "title", "Maths offline pack", "url", "/offline/maths.zip", "sizeBytes", 1250000L));
+            store.insert("offline_packages", Docs.doc("id", "pkg-2", "subjectCode", "ENGHL", "grade", "10", "title", "English offline pack", "url", "/offline/english.zip", "sizeBytes", 960000L));
         }
     }
 

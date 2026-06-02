@@ -1,6 +1,7 @@
 package com.governmentschool.lms.service;
 
 import com.governmentschool.lms.repository.MongoStore;
+import com.mongodb.client.model.Filters;
 import java.util.List;
 import java.util.Optional;
 import org.bson.Document;
@@ -23,6 +24,15 @@ public final class LearningService {
 
     public Optional<Document> learnerProfile(String learnerId) {
         return store.findById("users", learnerId);
+    }
+
+    public List<Document> candidateAssessmentsForLearner(String learnerId) {
+        Document learner = store.findById("users", learnerId).orElse(new Document());
+        String grade = learner.getString("grade");
+        if (grade == null || grade.isBlank()) {
+            return store.findAll("assessments");
+        }
+        return store.find("assessments", Filters.eq("grade", grade));
     }
 }
 

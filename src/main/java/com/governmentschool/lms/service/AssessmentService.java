@@ -2,6 +2,7 @@ package com.governmentschool.lms.service;
 
 import com.governmentschool.lms.infra.mongo.Docs;
 import com.governmentschool.lms.repository.MongoStore;
+import com.mongodb.client.model.Filters;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +18,15 @@ public final class AssessmentService {
 
     public List<Document> assessments() {
         return store.findAll("assessments");
+    }
+
+    public List<Document> assessmentsForLearner(String learnerId) {
+        Document learner = store.findById("users", learnerId).orElse(new Document());
+        String grade = learner.getString("grade");
+        if (grade == null || grade.isBlank()) {
+            return assessments();
+        }
+        return store.find("assessments", Filters.eq("grade", grade));
     }
 
     public List<Document> submissionsForLearner(String learnerId) {

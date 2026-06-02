@@ -53,6 +53,8 @@ export default function App() {
   const [curriculum, setCurriculum] = useState({ subjects: [], resources: [], offlinePackages: [] });
   const [analytics, setAnalytics] = useState(null);
   const [adminOverview, setAdminOverview] = useState(null);
+  const [studentAssessments, setStudentAssessments] = useState([]);
+  const [studentSubmissions, setStudentSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [submission, setSubmission] = useState(initialSubmission);
@@ -62,15 +64,17 @@ export default function App() {
     setLoading(true);
     setError('');
     try {
-      const [usersResult, dashboardResult, subjectsResult, resourcesResult, packagesResult, analyticsResult, adminResult] =
+      const [usersResult, dashboardResult, subjectsResult, resourcesResult, packagesResult, analyticsResult, adminResult, assessmentsResult, submissionsResult] =
         await Promise.all([
           getJson('/users'),
           getJson(`/students/${learnerId}/dashboard`),
-          getJson('/curriculum/subjects'),
+          getJson('/curriculum/subjects?grade=10'),
           getJson('/curriculum/resources'),
           getJson('/curriculum/offline-packages'),
           getJson('/analytics/overview'),
           getJson('/admin/overview'),
+          getJson(`/students/${learnerId}/assessments`),
+          getJson(`/students/${learnerId}/submissions`),
         ]);
 
       setUsers(usersResult.items ?? []);
@@ -82,6 +86,8 @@ export default function App() {
       });
       setAnalytics(analyticsResult);
       setAdminOverview(adminResult);
+      setStudentAssessments(assessmentsResult.items ?? []);
+      setStudentSubmissions(submissionsResult.items ?? []);
       if (!studentUsers.length && usersResult.items?.length) {
         setSelectedLearner(usersResult.items.find((user) => user.role === 'STUDENT')?.id ?? learnerId);
       }
@@ -93,6 +99,7 @@ export default function App() {
   }
 
   useEffect(() => {
+    setSubmission((current) => ({ ...current, learnerId: selectedLearner }));
     loadAll(selectedLearner);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedLearner]);
@@ -194,13 +201,49 @@ export default function App() {
                     <strong>{item.name}</strong>
                     <p>{item.description}</p>
                   </div>
-                  <span className="badge">{item.grade} {item.phase}</span>
+                  <span className="badge">Grade {item.grade}</span>
                 </div>
               )}
             />
           </Section>
 
-          <Section title="Offline packs" eyebrow="Access">
+          <Section title="Annual teaching plans" eyebrow="CAPS planning">
+            <ListBlock
+              items={dashboard?.annualTeachingPlans ?? []}
+              emptyLabel="No teaching plans loaded."
+              renderItem={(item) => (
+                <div className="row">
+                  <div>
+                    <strong>{item.subjectCode}</strong>
+                    <p>{item.summary}</p>
+                  </div>
+                  <span className="badge">Term {item.term}</span>
+                </div>
+              )}
+            />
+          </Section>
+        </section>
+
+        <section className="grid-two">
+          <Section title="Official CAPS resources" eyebrow="Learning support">
+            <ListBlock
+              items={dashboard?.officialResources ?? []}
+              emptyLabel="No official resources available."
+              renderItem={(item) => (
+                <div className="row">
+                  <div>
+                    <strong>{item.title}</strong>
+                    <p>{item.source}</p>
+                  </div>
+                  <a className="link" href={item.url} target="_blank" rel="noreferrer">
+                    Open
+                  </a>
+                </div>
+              )}
+            />
+          </Section>
+
+          <Section title="Offline packs" eyebrow="Low-data mode">
             <ListBlock
               items={curriculum.offlinePackages}
               emptyLabel="No offline packages loaded."
@@ -208,7 +251,7 @@ export default function App() {
                 <div className="row">
                   <div>
                     <strong>{item.title}</strong>
-                    <p>{item.subjectCode}</p>
+                    <p>Grade {item.grade}</p>
                   </div>
                   <span className="badge">{Math.round((item.sizeBytes ?? 0) / 1000)} KB</span>
                 </div>
@@ -226,7 +269,7 @@ export default function App() {
                 <div className="row">
                   <div>
                     <strong>{item.subjectCode}</strong>
-                    <p>{item.unitIds?.length ?? 0} units, mastery-based</p>
+                    <p>{item.remainingUnits?.length ?? 0} units remaining • {item.progressPercent}% complete</p>
                   </div>
                   <span className="badge">{item.masteryBased ? 'Mastery' : 'Linear'}</span>
                 </div>
@@ -290,7 +333,7 @@ export default function App() {
           <Section title="Assessments" eyebrow="Feedback">
             <ListBlock
               items={dashboard?.upcomingAssessments ?? []}
-              emptyLabel="No assessments loaded."
+              emptyLabel="No upcoming assessments."
               renderItem={(item) => (
                 <div className="row">
                   <div>
@@ -298,6 +341,20 @@ export default function App() {
                     <p>{item.assessmentType} • due {item.dueDate}</p>
                   </div>
                   <span className="badge">{item.subjectCode}</span>
+                </div>
+              )}
+            />
+            <h3 className="section-subtitle">Recent submissions</h3>
+            <ListBlock
+              items={studentSubmissions}
+              emptyLabel="No submissions recorded yet."
+              renderItem={(item) => (
+                <div className="row">
+                  <div>
+                    <strong>{item.assessmentId}</strong>
+                    <p>Score: {item.score} • {item.feedback}</p>
+                  </div>
+                  <span className="badge">{new Date(item.submittedAt).toLocaleDateString()}</span>
                 </div>
               )}
             />
